@@ -24,7 +24,10 @@ public class CarsRepository : ICarsRepository
 
     public async Task<Car?> GetCarByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        var car = await _context.Cars.FindAsync([id], cancellationToken);
+        var car = await _context.Cars
+            .Include(car => car.Photos)
+            .Include(car => car.Features)
+            .SingleOrDefaultAsync(car => car.Id == id, cancellationToken);
         return car;
     }
 

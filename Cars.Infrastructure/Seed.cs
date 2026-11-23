@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cars.Infrastructure;
 
-public class Seed
+public static class Seed
 {
-    public async Task SeedData(DataContext context)
+    public static async Task SeedData(DataContext context)
     {
         if (await context.Cars.AnyAsync()) return;
 

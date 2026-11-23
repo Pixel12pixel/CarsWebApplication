@@ -1,5 +1,6 @@
 
 using Cars.Application.Abstractions;
+using Cars.Application.Abstractions.Messaging;
 using Cars.Infrastructure.Repositories;
 using Cars.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
@@ -23,14 +24,13 @@ public static class DependencyInjection
 
         services.AddScoped<ICarsRepository, CarsRepository>();
 
-        var seed = new Seed();
-        seed.SeedData(services.BuildServiceProvider().GetRequiredService<DataContext>()).GetAwaiter().GetResult();
-
-        //IdentitySeed.SeedAsync(services.BuildServiceProvider()).GetAwaiter().GetResult();
-
         services.AddScoped<ITokenService, TokenService>();
         
         services.AddScoped<IEmailService, EmailService>();
+        
+        services.AddScoped<IPhotoRepository, PhotoRepository>();
+        
+        services.AddScoped<IFeatureRepository, FeatureRepository>();
         
         return services;
     }

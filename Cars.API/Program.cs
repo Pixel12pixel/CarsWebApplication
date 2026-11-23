@@ -1,13 +1,15 @@
 using Cars.API.Middlewares;
 using Cars.Application;
 using Cars.Infrastructure;
+using Cars.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 namespace Cars.API;
 
 public static class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,15 @@ public static class Program
         
         var app = builder.Build();
 
+        using (var scope = app.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<DataContext>();
+            await context.Database.MigrateAsync();
+            await Seed.SeedData(context);
+            //await IdentitySeed.SeedAsync(scope.ServiceProvider);
+            await FeatureSeed.SeedAsync(context);
+        }
+
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
@@ -35,9 +46,9 @@ public static class Program
         app.UseAuthorization();
 
         app.UseCors("ReactApp");
-
+        app.UseStaticFiles();
         app.MapControllers();
         
-        app.Run();
+        await app.RunAsync();
     }
 }

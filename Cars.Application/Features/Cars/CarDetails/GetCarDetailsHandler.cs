@@ -1,7 +1,7 @@
-
 using Cars.Application.Abstractions;
 
 using Cars.Contracts.Cars;
+using Cars.Contracts.Common;
 using Cars.Shared.Common;
 using MediatR;
 
@@ -26,8 +26,18 @@ public class GetCarDetailsHandler : IRequestHandler<GetCarDetailsQuery, Result<G
             return Result<GetCarDetailsResponse>.Failure($"Car with ID {request.id} not found.");
         }
         
-        var carDetails = new GetCarDetailsResponse(car.Id.ToString(), car.Brand, car.Model, car.DoorsNumber, 
-            car.LuggageCapacity, car.EngineCapacity, car.FuelType, car.ProductionDate, car.AvarageFuelConsumption);
+        var carDetails = new GetCarDetailsResponse(
+            car.Id.ToString(),
+            car.Brand,
+            car.Model,
+            car.DoorsNumber,
+            car.LuggageCapacity,
+            car.EngineCapacity,
+            car.FuelType,
+            car.ProductionDate,
+            car.AvarageFuelConsumption,
+            car.Features.Select(f => new FeatureDto(f.Id, f.Name)).ToList(),
+            car.Photos.Select(p => new CarPhotoDto(p.Id, p.Url, p.IsMain)).ToList());
         
         return Result<GetCarDetailsResponse>.Success(carDetails);
     }

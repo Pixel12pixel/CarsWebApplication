@@ -21,6 +21,12 @@ public class Car
     
     public int AvarageFuelConsumption { get; private set; }
     
+    private readonly List<CarPhoto> _photos = new();
+    public IReadOnlyCollection<CarPhoto> Photos => _photos.AsReadOnly();
+    
+    private readonly List<Feature> _features = new();
+    public IReadOnlyCollection<Feature> Features => _features.AsReadOnly();
+    
     public Car(Guid id, string brand, string model, int doorsNumber, int luggageCapacity, int engineCapacity, string fuelType, DateOnly productionDate, int averageFuelConsumption)
     {
         Id = id;
@@ -46,7 +52,13 @@ public class Car
         AvarageFuelConsumption = averageFuelConsumption;
     }
     
+    public void UpdateFeatures(IEnumerable<Feature> features)
+    {
+        _features.Clear();
+        _features.AddRange(features);
+    }
     
+
     private Car() { } // For EF Core
     
 }
