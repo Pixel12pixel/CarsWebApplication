@@ -6,7 +6,6 @@ import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
 import CarsPage from './pages/CarsPage';
 
-import "/styles/style.css";
 import AddCarPage from "./pages/AddCarPage.tsx";
 import CarDetailsPage from "./pages/CarDetailsPage.tsx";
 import EditCarPage from "./pages/EditCarPage.tsx";

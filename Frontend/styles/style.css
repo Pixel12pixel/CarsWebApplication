@@ -427,6 +427,34 @@ select option {
     margin-top: 15px;
 }
 
+.car-form .feature-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-soft);
+    cursor: pointer;
+}
+
+.car-form .feature-option .form-check-input {
+    position: static;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+}
+
+.car-form .feature-option .form-check-label {
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
 .details {
     padding: 25px;
 }

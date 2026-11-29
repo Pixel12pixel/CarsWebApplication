@@ -1,103 +1,79 @@
-﻿import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-
-import type { CarListItem } from "../models/Car";
-import { carService } from "../Services/carService";
 
 import CarList from "../components/CarList";
 import Loading from "../components/Loading";
 import CarFilters from "../components/CarFilters";
-
-import { useCarStore } from "../store/useCarStore";
+import { queryKeys } from "../queries/queryKeys";
+import { carService } from "../Services/carService";
 import { useAuthStore } from "../store/useAuthStore";
+import { useCarStore } from "../store/useCarStore";
 
 export default function CarsPage() {
-    const [cars, setCars] = useState<CarListItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const queryClient = useQueryClient();
     const user = useAuthStore((state) => state.user);
-    const removeFavorite = useCarStore(
-        (state) => state.removeFavorite,
-    );
+    const removeFavorite = useCarStore((state) => state.removeFavorite);
 
-    const loadCars = async () => {
-        try {
-            setLoading(true);
-            setError("");
+    const {
+        data: cars = [],
+        isPending,
+        isError,
+        error,
+    } = useQuery({
+        queryKey: queryKeys.cars,
+        queryFn: ({ signal }) => carService.getAll(signal),
+    });
 
-            const data = await carService.getAll();
-            setCars(data);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Nie udało się pobrać samochodów.",
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadCars();
-    }, []);
-
-    const handleDelete = async (id: string) => {
-        const confirmed = window.confirm(
-            "Czy na pewno chcesz usunąć ten samochód?",
-        );
-
-        if (!confirmed) return;
-
-        try {
-            await carService.delete(id);
-
-            setCars((prev) =>
-                prev.filter((car) => {
-                    const match = car.match(/^\(([^,]+)/);
-                    return match?.[1].trim() !== id;
-                }),
-            );
-
+    const deleteMutation = useMutation({
+        mutationFn: (id: string) => carService.delete(id),
+        onSuccess: async (_data, id) => {
             if (user) {
                 removeFavorite(user.id, id);
             }
+            await queryClient.invalidateQueries({ queryKey: queryKeys.cars });
+        },
+    });
 
-            setError("");
-        } catch {
-            setError("Nie udało się usunąć samochodu.");
+    function handleDelete(id: string) {
+        if (window.confirm("Czy na pewno chcesz usunąć ten samochód?")) {
+            deleteMutation.mutate(id);
         }
-    };
+    }
 
-    if (loading) {
+    if (isPending) {
         return <Loading message="Pobieranie samochodów..." />;
     }
 
+    if (isError) {
+        return (
+            <section>
+                <h1>Lista samochodów</h1>
+                <p className="alert alert-danger">{error.message}</p>
+            </section>
+        );
+    }
+
     return (
-        <div>
+        <section>
             <div className="page-header">
                 <h1>Lista samochodów</h1>
-
-                <Link to="/cars/new" className="primary-btn">
+                <Link to="/cars/new" className="btn btn-primary">
                     Dodaj samochód
                 </Link>
             </div>
 
-            {error && <p className="error">{error}</p>}
+            {deleteMutation.isError && (
+                <p className="alert alert-danger">
+                    {deleteMutation.error.message}
+                </p>
+            )}
 
+            <CarFilters />
             {cars.length === 0 ? (
                 <p>Brak samochodów w bazie danych.</p>
             ) : (
-                <>
-                    <CarFilters />
-
-                    <CarList
-                        cars={cars}
-                        onDelete={handleDelete}
-                    />
-                </>
+                <CarList cars={cars} onDelete={handleDelete} />
             )}
-        </div>
+        </section>
     );
 }

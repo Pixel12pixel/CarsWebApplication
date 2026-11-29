@@ -1,43 +1,36 @@
-﻿
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
-import type { CarRequest } from "../models/Car";
-import { carService } from "../Services/carService";
-
 import CarForm from "../components/CarForm";
+import type { CarFormValues } from "../models/CarFormValues";
+import { queryKeys } from "../queries/queryKeys";
+import { carService } from "../Services/carService";
 
 export default function AddCarPage() {
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
-    const [error, setError] = useState("");
-    const [saving, setSaving] = useState(false);
-
-    const handleSubmit = async (car: CarRequest) => {
-        try {
-            setSaving(true);
-            setError("");
-
-            await carService.create(car);
-
-            navigate("/cars");
-        } catch {
-            setError("Nie udało się dodać samochodu.");
-        } finally {
-            setSaving(false);
-        }
-    };
+    const createMutation = useMutation({
+        mutationFn: (values: CarFormValues) => carService.create(values),
+        onSuccess: async (car) => {
+            await queryClient.invalidateQueries({ queryKey: queryKeys.cars });
+            navigate(`/cars/${car.id}`);
+        },
+    });
 
     return (
-        <div>
+        <section>
             <h1>Dodaj samochód</h1>
-
-            {error && <p className="error">{error}</p>}
-
+            {createMutation.isError && (
+                <p className="alert alert-danger">
+                    {createMutation.error.message}
+                </p>
+            )}
             <CarForm
-                onSubmit={handleSubmit}
-                submitText={saving ? "Zapisywanie..." : "Dodaj samochód"}
+                onSubmit={(values) => createMutation.mutate(values)}
+                submitText={createMutation.isPending ? "Zapisywanie..." : "Dodaj samochód"}
+                isSubmitting={createMutation.isPending}
             />
-        </div>
+        </section>
     );
 }

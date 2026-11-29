@@ -75,7 +75,13 @@ public class CarsController : ControllerBase
         var response = await _mediator.Send(addCarCommand);
         if (response.IsSuccess)
         {
-            return Created();
+            var createdCar = response.Value
+                ?? throw new InvalidOperationException("Dodany samochód nie zawiera identyfikatora.");
+            return CreatedAtAction(
+                nameof(GetCarById),
+                new { id = createdCar.id },
+                createdCar
+            );
         }
         else
         {

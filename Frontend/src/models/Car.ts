@@ -1,4 +1,7 @@
-﻿export type CarListItem = string;
+﻿import type { CarPhoto } from "./CarPhoto";
+import type { Feature } from "./Feature";
+
+export type CarListItem = string;
 
 export interface Car {
     id: string;
@@ -10,6 +13,8 @@ export interface Car {
     fuelType: string;
     productionDate: string;
     averageFuelConsumption: number;
+    photos: CarPhoto[];
+    features: Feature[];
 }
 
-export type CarRequest = Omit<Car, "id">;
+export type CarRequest = Omit<Car, "id" | "photos" | "features">;
